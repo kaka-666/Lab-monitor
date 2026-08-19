@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历项目描述 - Lab Monitor</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a1a;
+    line-height: 1.8;
+    padding: 40px 20px;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+    color: #fff;
+    padding: 36px 44px 28px;
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .header .subtitle { font-size: 14px; opacity: 0.85; }
+  .header .tech-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 4px;
+    padding: 2px 10px;
+    margin: 3px 4px 3px 0;
+    font-size: 12.5px;
+  }
+  .header .tech-row { margin-top: 12px; }
+  .body { padding: 32px 44px 40px; }
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a365d;
+    border-left: 4px solid #2b6cb0;
+    padding-left: 12px;
+    margin-bottom: 14px;
+  }
+  .main-work {
+    font-size: 14.5px;
+    color: #333;
+    line-height: 1.85;
+    text-align: justify;
+  }
+  .highlights { list-style: none; counter-reset: item; }
+  .highlights li {
+    counter-increment: item;
+    position: relative;
+    padding-left: 32px;
+    margin-bottom: 14px;
+    font-size: 14.5px;
+    color: #333;
+    line-height: 1.85;
+    text-align: justify;
+  }
+  .highlights li::before {
+    content: counter(item);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 22px;
+    height: 22px;
+    background: #2b6cb0;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .highlights li strong { color: #1a365d; }
+  .copy-btn {
+    display: block;
+    margin: 0 auto 24px;
+    background: #2b6cb0;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 28px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: #1a365d; }
+  .copy-area {
+    width: 100%;
+    min-height: 120px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #444;
+    background: #fafbfc;
+    resize: vertical;
+    display: none;
+  }
+  .copy-area.show { display: block; }
+  .footer-note {
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>实验数据监控看板（Lab Monitor）</h1>
+    <div class="subtitle">实验室多通道实时数据监控前端应用</div>
+    <div class="tech-row">
+      <span class="tech-badge">Vue 3</span>
+      <span class="tech-badge">TypeScript</span>
+      <span class="tech-badge">Vite</span>
+      <span class="tech-badge">Pinia</span>
+      <span class="tech-badge">Element Plus</span>
+      <span class="tech-badge">ECharts</span>
+      <span class="tech-badge">WebSocket</span>
+      <span class="tech-badge">Node.js</span>
+      <span class="tech-badge">RBAC</span>
+      <span class="tech-badge">vue-i18n</span>
+      <span class="tech-badge">Vitest</span>
+      <span class="tech-badge">CI/CD</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="section">
+      <div class="section-title">主要工作</div>
+      <p class="main-work">基于 Vue 3 + TypeScript + Vite 从零搭建实验室多通道实时数据监控看板（前端 + Node.js 后端），支持应变、加速度、温度、声发射、位移等 6 通道时序数据的实时采集与可视化，提供基于 RBAC 的权限控制、阈值越限告警、历史数据查询、通道/阈值配置、操作审计、中英文国际化等功能，覆盖实验室监测的完整业务闭环；设计双数据源架构（模拟采样与 WebSocket 实时接入可热切换），并独立开发 Node.js 后端服务（通道/告警/采样/审计 CRUD + 分页）与 WebSocket 模拟采集服务端用于联调。</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">项目收获及亮点</div>
+      <ol class="highlights">
+        <li>设计并实现了<strong>领域驱动的 Pinia 状态管理架构</strong>，将外观偏好、通道配置、监测数据、告警记录、认证鉴权、操作审计拆分为 6 个独立 Store，以 monitor Store 作为编排中心实现单向依赖，页面层保持解耦；配合 pinia-plugin-persistedstate 实现选择性字段持久化，仅序列化配置类状态、避免大体积时序数据写入存储</li>
+        <li>设计了 <strong>RBAC 权限体系并在三层进行强制校验</strong>：定义 admin / operator / viewer 三种角色与 6 项细粒度权限，通过路由守卫（<code>beforeEach</code> + meta 声明式权限）、Store action 内部鉴权（如告警确认需 <code>alarm:ack</code>）、UI 按钮条件渲染三层协同，确保越权访问在任意入口被拦截</li>
+        <li>实现了基于 <strong>WebSocket 的实时数据接入层</strong>，支持模拟模式（正弦波 + 漂移 + 噪声公式生成）与真实采集模式的热切换；采用<strong>指数退避自动重连</strong>（<code>delay = min(30s, 1s × 2^attempt)</code>）配合 15s 心跳保活，容错消息解析（兼容单条/批量 JSON、类型校验、时间戳缺失回退），并通过 <code>shouldRun</code> 标志防止组件卸载后的回调泄漏</li>
+        <li>基于 <strong>ECharts 构建高性能时序图表组件</strong>，采用 <code>requestAnimationFrame</code> 合并同一帧内的多次 prop 变更、仅触发一次 <code>setOption</code>，避免冗余重绘；按需注册图表模块实现 Tree-shaking 减小打包体积；支持 Canvas 渲染、阈值标线（markLine）、dataZoom 缩放、toolbox 工具栏，图表与 i18n / 字号联动重建，卸载时调用 <code>dispose()</code> 释放内存</li>
+        <li>设计并实现<strong>告警节流去重算法</strong>，基于 <code>Map&lt;channelId:kind, timestamp&gt;</code> 实现按通道 + 类型独立节流，有效防止告警洪泛；告警记录上限 500 条自动裁剪，节流间隔用户可调（1-60s）；使用 Vitest 假定时器（<code>vi.useFakeTimers</code>）编写单元测试覆盖首次触发、窗口内去重、跨通道独立节流等核心场景</li>
+        <li>实现<strong>滑动窗口数据管理</strong>，<code>pushPointBounded</code> 通过单次 <code>splice</code> 一次性裁剪溢出数据（O(1) 均摊，替代朴素 <code>shift</code> 循环的 O(n)），并统计丢弃点数用于可观测性；通道配置变更时智能 diff id 集合并重建 series 结构；历史查询页采用<strong>请求序号计数器</strong>解决异步竞态，丢弃过期响应避免旧数据覆盖新数据</li>
+        <li>实现<strong>全局错误监控</strong>，通过 <code>app.config.errorHandler</code>、<code>window.error</code>、<code>unhandledrejection</code> 三类事件捕获 Vue 组件错误与未处理 Promise 异常，归一化堆栈后写入 sessionStorage（上限 50 条）供排查；设计统一的 <code>request&lt;T&gt;</code> 封装层处理 Bearer 鉴权与 <code>ApiError</code> 业务异常</li>
+        <li>独立开发 <strong>Node.js 后端服务</strong>（基于原生 <code>node:http</code>，零框架依赖），实现通道/告警/采样/审计的 CRUD 与服务端分页，采用 JSON 文件持久化 + 原子写入，采样数据上限 10 万条自动裁剪，会话鉴权与权限校验与前端 RBAC 对齐</li>
+        <li>搭建 <strong>CI/CD 流水线</strong>（GitHub Actions），串联 lint → typecheck → test → build 五阶段质量门禁；全项目采用 TypeScript 严格模式 + ESLint flat config（禁止 <code>any</code>、<code>console</code>、强制 <code>import type</code>），编写 13 个 Vitest 单元测试覆盖告警节流、鉴权、数据接入、时序生成等核心逻辑</li>
+      </ol>
+    </div>
+
+    <button class="copy-btn" onclick="toggleCopy()">显示纯文本（方便复制）</button>
+    <textarea class="copy-area" id="copyArea" readonly></textarea>
+
+    <div class="footer-note">
+      参照师兄简历格式：主要工作为概述，项目收获及亮点为分点技术细节
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleCopy() {
+  const area = document.getElementById('copyArea');
+  const btn = event.target;
+  if (!area.classList.contains('show')) {
+    const text = `主要工作：
+基于 Vue 3 + TypeScript + Vite 从零搭建实验室多通道实时数据监控看板（前端 + Node.js 后端），支持应变、加速度、温度、声发射、位移等 6 通道时序数据的实时采集与可视化，提供基于 RBAC 的权限控制、阈值越限告警、历史数据查询、通道/阈值配置、操作审计、中英文国际化等功能，覆盖实验室监测的完整业务闭环；设计双数据源架构（模拟采样与 WebSocket 实时接入可热切换），并独立开发 Node.js 后端服务（通道/告警/采样/审计 CRUD + 分页）与 WebSocket 模拟采集服务端用于联调。
+
+项目收获及亮点：
+1）设计并实现了领域驱动的 Pinia 状态管理架构，将外观偏好、通道配置、监测数据、告警记录、认证鉴权、操作审计拆分为 6 个独立 Store，以 monitor Store 作为编排中心实现单向依赖，页面层保持解耦；配合 pinia-plugin-persistedstate 实现选择性字段持久化，仅序列化配置类状态、避免大体积时序数据写入存储
+2）设计了 RBAC 权限体系并在三层进行强制校验：定义 admin / operator / viewer 三种角色与 6 项细粒度权限，通过路由守卫（beforeEach + meta 声明式权限）、Store action 内部鉴权（如告警确认需 alarm:ack）、UI 按钮条件渲染三层协同，确保越权访问在任意入口被拦截
+3）实现了基于 WebSocket 的实时数据接入层，支持模拟模式（正弦波 + 漂移 + 噪声公式生成）与真实采集模式的热切换；采用指数退避自动重连（delay = min(30s, 1s × 2^attempt)）配合 15s 心跳保活，容错消息解析（兼容单条/批量 JSON、类型校验、时间戳缺失回退），并通过 shouldRun 标志防止组件卸载后的回调泄漏
+4）基于 ECharts 构建高性能时序图表组件，采用 requestAnimationFrame 合并同一帧内的多次 prop 变更、仅触发一次 setOption，避免冗余重绘；按需注册图表模块实现 Tree-shaking 减小打包体积；支持 Canvas 渲染、阈值标线（markLine）、dataZoom 缩放、toolbox 工具栏，图表与 i18n / 字号联动重建，卸载时调用 dispose() 释放内存
+5）设计并实现告警节流去重算法，基于 Map<channelId:kind, timestamp> 实现按通道 + 类型独立节流，有效防止告警洪泛；告警记录上限 500 条自动裁剪，节流间隔用户可调（1-60s）；使用 Vitest 假定时器编写单元测试覆盖首次触发、窗口内去重、跨通道独立节流等核心场景
+6）实现滑动窗口数据管理，pushPointBounded 通过单次 splice 一次性裁剪溢出数据（O(1) 均摊，替代朴素 shift 循环的 O(n)），并统计丢弃点数用于可观测性；通道配置变更时智能 diff id 集合并重建 series 结构；历史查询页采用请求序号计数器解决异步竞态，丢弃过期响应避免旧数据覆盖新数据
+7）实现全局错误监控，通过 app.config.errorHandler、window.error、unhandledrejection 三类事件捕获 Vue 组件错误与未处理 Promise 异常，归一化堆栈后写入 sessionStorage（上限 50 条）供排查；设计统一的 request<T> 封装层处理 Bearer 鉴权与 ApiError 业务异常
+8）独立开发 Node.js 后端服务（基于原生 node:http，零框架依赖），实现通道/告警/采样/审计的 CRUD 与服务端分页，采用 JSON 文件持久化 + 原子写入，采样数据上限 10 万条自动裁剪，会话鉴权与权限校验与前端 RBAC 对齐
+9）搭建 CI/CD 流水线（GitHub Actions），串联 lint → typecheck → test → build 五阶段质量门禁；全项目采用 TypeScript 严格模式 + ESLint flat config（禁止 any、console、强制 import type），编写 13 个 Vitest 单元测试覆盖告警节流、鉴权、数据接入、时序生成等核心逻辑`;
+    area.value = text;
+    area.classList.add('show');
+    btn.textContent = '隐藏纯文本';
+    area.select();
+  } else {
+    area.classList.remove('show');
+    btn.textContent = '显示纯文本（方便复制）';
+  }
+}
+</script>
+</body>
+</html>

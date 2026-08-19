@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pinia 四 Store 依赖图（面试一页纸）</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 11pt;
+      line-height: 1.45;
+      color: #1e293b;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    h1 { font-size: 18pt; margin: 0 0 8px; border-bottom: 2px solid #0f766e; padding-bottom: 6px; }
+    h2 { font-size: 13pt; margin: 18px 0 8px; color: #0f766e; }
+    blockquote {
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      background: #f0fdfa;
+      border-left: 4px solid #14b8a6;
+      font-size: 10.5pt;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 600; }
+    pre.diagram {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      font-size: 8.5pt;
+      line-height: 1.35;
+      overflow-x: auto;
+      white-space: pre;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    p strong { color: #0f172a; }
+    ul, ol { margin: 6px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+    .footer { margin-top: 16px; font-size: 9pt; color: #64748b; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <h1>Pinia 四 Store 依赖图（面试一页纸）</h1>
+  <blockquote>面试前 3 分钟看这份即可。对应简历：「基于 Pinia 划分外观、通道、数据、告警模块。」</blockquote>
+
+  <h2>1. 总览：四个「业务抽屉」</h2>
+  <pre class="diagram">页面/布局 ──订阅──► appearance（外观）
+    │              channel（通道）
+    │              monitor（监测数据）◄── realtime.ts WebSocket
+    │              alarm（告警）◄── 仅 monitor 写入
+
+monitor ──读──► channel、appearance
+monitor ──写──► alarm
+
+channel、appearance、alarm 三者互不调用 useXxxStore()</pre>
+  <p><strong>依赖方向（背一句）：</strong><br />
+  <code>channel</code>、<code>appearance</code>、<code>alarm</code> <strong>互不调用</strong>；
+  <strong>monitor 是编排中心</strong>，在 action 里读通道/外观、写告警。页面和 WebSocket 只<strong>订阅</strong>需要的 Store。</p>
+
+  <h2>2. 各 Store 管什么、存不存浏览器</h2>
+  <table>
+    <tr><th>Store</th><th>文件</th><th>核心 state</th><th>谁主要在用</th><th>persist</th></tr>
+    <tr><td><strong>appearance</strong></td><td>stores/appearance.ts</td><td>语言、字体、采样间隔、maxPoints</td><td>MainLayout、Settings、Monitor</td><td>部分字段</td></tr>
+    <tr><td><strong>channel</strong></td><td>stores/channel.ts</td><td>channels[]（名/色/上下限）</td><td>ChannelSettings、Monitor、Alarms</td><td>整 Store</td></tr>
+    <tr><td><strong>monitor</strong></td><td>stores/monitor.ts</td><td>series、模拟/真实、activeIds</td><td>MainLayout、Monitor、realtime</td><td><strong>不存 series</strong></td></tr>
+    <tr><td><strong>alarm</strong></td><td>stores/alarm.ts</td><td>records[]</td><td>monitor 写入；Alarms 读取</td><td>records（最多 500 条）</td></tr>
+  </table>
+
+  <h2>3. monitor 内部：谁调谁（核心追问）</h2>
+  <pre class="diagram">MainLayout 定时器
+    │ tickOnce()（仅模拟）
+    ▼
+ monitor ──读──► channel（channels / 阈值）
+         ──读──► appearance（maxPoints）
+         ──写──► series（appendPoint / ingestPoint）
+         ──写──► alarm（pushIfNeeded）
+
+ingestPoint() 真实模式：同样读 channel、appearance，写 series、alarm</pre>
+  <table>
+    <tr><th>monitor 的 action</th><th>读 channel</th><th>读 appearance</th><th>写 alarm</th><th>说明</th></tr>
+    <tr><td>initSeries</td><td>✓</td><td>✓</td><td></td><td>生成初始窗口</td></tr>
+    <tr><td>tickOnce</td><td>✓</td><td>✓</td><td>✓</td><td>模拟采样一轮</td></tr>
+    <tr><td>ingestPoint</td><td>✓</td><td>✓</td><td>✓</td><td>WebSocket 单点</td></tr>
+    <tr><td>setUseSimulation</td><td>✓</td><td></td><td></td><td>切模式</td></tr>
+    <tr><td>ensureSeriesShape</td><td>✓</td><td></td><td></td><td>通道 id 变化重建</td></tr>
+    <tr><td>trimToMaxPoints</td><td></td><td></td><td></td><td>只裁 series</td></tr>
+  </table>
+  <p><strong>alarm / channel / appearance 的 action 里：没有 useMonitorStore()。</strong></p>
+
+  <h2>4. 页面层：各读各的（解耦体现）</h2>
+  <table>
+    <tr><th>页面</th><th>订阅的 Store</th><th>典型操作</th></tr>
+    <tr><td>MainLayout</td><td>appearance + channel + monitor</td><td>定时 tickOnce；语言/CSS；trim</td></tr>
+    <tr><td>MonitorView</td><td>channel + monitor + appearance</td><td>曲线/KPI；切数据源</td></tr>
+    <tr><td>SettingsView</td><td>appearance + monitor</td><td>设置；setUseSimulation</td></tr>
+    <tr><td>ChannelSettingsView</td><td>channel + monitor</td><td>replaceAll → ensureSeriesShape</td></tr>
+    <tr><td>AlarmsView</td><td>alarm + channel</td><td>只读告警；筛选</td></tr>
+    <tr><td>realtime.ts</td><td>monitor</td><td>ingestPoint；liveConnected</td></tr>
+  </table>
+
+  <h2>5. 数据流（面试 20 秒）</h2>
+  <ol>
+    <li><strong>配置流</strong>：ChannelSettings → channel → monitor ensureSeriesShape / 新阈值判警。</li>
+    <li><strong>采样流（模拟）</strong>：定时器 → tickOnce → 读 channel+appearance → series → alarm。</li>
+    <li><strong>采样流（真实）</strong>：WebSocket → ingestPoint → 同上。</li>
+    <li><strong>展示流</strong>：storeToRefs 只拿需要的 Store，组件不堆跨域业务。</li>
+  </ol>
+
+  <h2>6. 面试话术（可直接背）</h2>
+  <p><strong>Q：怎么解耦的？</strong><br />
+  四个 Store 按业务域拆，配置在 channel、运行在 monitor、事件在 alarm、偏好在 appearance；跨域只在 monitor 的 action 里编排。</p>
+  <p><strong>Q：为什么 monitor 还能调别的 Store？</strong><br />
+  monitor 是监测编排角色；channel 不依赖 monitor，依赖单向，通道配置是单一数据源。</p>
+  <p><strong>Q：这算 DDD 吗？</strong><br />
+  算领域导向的模块化，借 DDD 划分思想；不是完整聚合/领域事件那套。</p>
+
+  <h2>7. 名词人话</h2>
+  <table>
+    <tr><th>词</th><th>人话</th></tr>
+    <tr><td>编排</td><td>一个流程里按顺序调多个模块</td></tr>
+    <tr><td>单一数据源</td><td>通道配置只在 channel 改，别处只读</td></tr>
+    <tr><td>persist</td><td>刷新后仍保留（localStorage）</td></tr>
+    <tr><td>action</td><td>Store 里改数据的正式方法</td></tr>
+  </table>
+
+  <p class="footer">生成自 lab-monitor · docs/pinia-stores-map.md</p>
+</body>
+</html>
